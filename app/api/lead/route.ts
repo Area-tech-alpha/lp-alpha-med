@@ -1,4 +1,5 @@
 import { LEAD_ORIGIN } from "@/lib/config";
+import { isValidPhone } from "@/lib/validation";
 
 // Repassa o formulário à entrada de leads do CRM (Dashcom):
 //   POST {CRM_API_URL}/external/lead-intake/food/lp, header x-api-key = CRM_LEAD_INTAKE_FOOD_KEY
@@ -24,6 +25,10 @@ export async function POST(request: Request) {
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return Response.json({ ok: false, error: "invalid_body" }, { status: 400 });
+  }
+  const whatsapp = (body as { whatsapp?: unknown }).whatsapp;
+  if (typeof whatsapp !== "string" || !isValidPhone(whatsapp)) {
+    return Response.json({ ok: false, error: "invalid_phone" }, { status: 400 });
   }
 
   try {
